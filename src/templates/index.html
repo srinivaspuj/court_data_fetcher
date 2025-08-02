@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>High Court of Delhi - Case Status</title>
+    <style>
+        /* Reset some default styles */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f9fafb;
+            color: #202124;
+        }
+        a {
+            color: #d2465f;
+            text-decoration: none;
+        }
+        a:hover, a:focus {
+            text-decoration: underline;
+        }
+        /* Header */
+        header {
+            background-color: #fff;
+            border-bottom: 1px solid #ddd;
+            padding: 8px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        header img {
+            width: 45px;
+            height: 45px;
+            flex-shrink: 0;
+        }
+        header h1 {
+            font-weight: bold;
+            font-size: 1.25rem;
+            margin: 0;
+            flex-shrink: 0;
+        }
+        nav {
+            margin-left: 32px;
+            display: flex;
+            gap: 18px;
+            font-weight: 600;
+            font-size: 0.925rem;
+        }
+        nav .dropdown {
+            position: relative;
+            cursor: pointer;
+        }
+        nav .dropdown:hover > .dropdown-menu,
+        nav .dropdown:focus-within > .dropdown-menu {
+            display: block;
+        }
+        nav .dropdown > button {
+            background: none;
+            border: none;
+            font-weight: 600;
+            font-size: 0.925rem;
+            cursor: pointer;
+            padding: 0;
+            color: #202124;
+        }
+        nav .dropdown-menu {
+            display: none;
+            position: absolute;
+            background-color: #fff;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+            margin-top: 4px;
+            padding: 4px 0;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+            min-width: 140px;
+            z-index: 1500;
+        }
+        nav .dropdown-menu a {
+            display: block;
+            padding: 8px 16px;
+            color: #202124;
+            white-space: nowrap;
+        }
+        nav .dropdown-menu a:hover,
+        nav .dropdown-menu a:focus {
+            background-color: #f3f4f6;
+        }
+        nav .search-icon {
+            margin-left: auto;
+            cursor: pointer;
+        }
+        /* Breadcrumb section */
+        .breadcrumb-section {
+            background: linear-gradient(90deg, #995758 0%, #6b5151 100%);
+            color: #fff;
+            padding: 24px 24px;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .breadcrumb-links {
+            font-size: 0.875rem;
+            font-weight: 400;
+            user-select: none;
+        }
+        .breadcrumb-links a {
+            color: #f2f4f7cc;
+            margin-right: 6px;
+        }
+        .breadcrumb-links a:hover,
+        .breadcrumb-links a:focus {
+            color: #fff;
+            text-decoration: underline;
+        }
+        .breadcrumb-links span.separator {
+            margin-right: 6px;
+            color: #f2f4f7aa;
+            font-weight: 300;
+        }
+        .breadcrumb-back-btn {
+            background-color: #0f172a;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 16px;
+            color: #f9fafb;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+            transition: background-color 0.25s ease;
+        }
+        .breadcrumb-back-btn:hover,
+        .breadcrumb-back-btn:focus {
+            background-color: #1e293b;
+            outline: none;
+        }
+        /* Main content container */
+        main {
+            max-width: 1024px;
+            margin: 24px auto 48px;
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgb(0 0 0 / 0.05);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            user-select: none;
+        }
+        .tab {
+            flex: 1;
+            background-color: #e2e2e2;
+            text-align: center;
+            padding: 18px 12px;
+            border-radius: 6px 6px 0 0;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.875rem;
+            color: #202124;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-bottom: 3px solid transparent;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .tab svg {
+            width: 20px;
+            height: 20px;
+            fill: #262626;
+        }
+        .tab.active {
+            background-color: #a15b5d;
+            color: #fff;
+            border-bottom: 3px solid #7a4245;
+            box-shadow: 0 5px 10px rgb(161 91 93 / 0.35);
+            font-weight: 700;
+        }
+        .tab.active svg {
+            fill: #fff;
+        }
+        /* Form area */
+        form.case-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+            gap: 24px 36px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+        select, input[type="text"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: none;
+            border-bottom: 1.2px solid #999;
+            font-size: 0.9rem;
+            transition: border-color 0.25s ease;
+            border-radius: 0;
+        }
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #a15b5d;
+        }
+        /* Captcha container */
+        .captcha-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.7rem;
+            color: #b92e4a;
+            user-select: text;
+        }
+        .captcha-refresh, .captcha-audio {
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            color: #3b3b3b;
+            transition: color 0.3s ease;
+        }
+        .captcha-refresh:hover, .captcha-audio:hover, .captcha-refresh:focus, .captcha-audio:focus {
+            color: #a15b5d;
+            outline: none;
+        }
+        /* Submit button */
+        button.submit-btn {
+            background-color: #facc15;
+            border: none;
+            color: #202124;
+            font-weight: 600;
+            padding: 10px 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 12px;
+            user-select: none;
+            transition: background-color 0.3s ease;
+        }
+        button.submit-btn:hover, button.submit-btn:focus {
+            background-color: #e3b90a;
+            outline: none;
+        }
+        button.submit-btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        /* Loading indicator */
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .loading.show {
+            display: block;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #a15b5d;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Disclaimer */
+        .disclaimer {
+            font-size: 0.75rem;
+            color: #303030;
+            margin-top: 36px;
+            line-height: 1.42;
+        }
+        .disclaimer strong {
+            color: #0b2e55;
+        }
+        /* Footer */
+        footer {
+            background-color: #4f5866;
+            color: #d7d9db;
+            padding: 28px 24px;
+            font-size: 0.875rem;
+            user-select: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 24px;
+            align-items: center;
+            border-top: 1px solid rgba(255 255 255 / 0.18);
+            margin-top: 48px;
+        }
+        footer .footer-column {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        footer a {
+            color: #d7d9db;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: color 0.25s ease;
+        }
+        footer a:hover, footer a:focus {
+            color: #facc15;
+            outline: none;
+        }
+        footer .whatsapp-service {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: #3bcb5a;
+        }
+        footer .whatsapp-service::before {
+            content: "";
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: url("https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/cb912cf1-270e-4d19-b323-f1d5da3b4ada.png") no-repeat center center;
+            background-size: contain;
+        }
+        footer .footer-logo {
+            justify-self: end;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        footer .footer-logo img {
+            width: 72px;
+            height: auto;
+            border-radius: 8px;
+        }
+        footer .footer-logo figcaption {
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-align: center;
+            color: #edecea;
+            text-shadow: 0 0 4px rgb(0 0 0 / 0.32);
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            main {
+                margin: 16px 12px 32px;
+                padding: 18px 16px;
+            }
+            .tabs {
+                flex-direction: column;
+            }
+            .tab {
+                border-radius: 6px;
+                border-bottom: none;
+                font-size: 1rem;
+                gap: 10px;
+                padding: 14px 16px;
+                justify-content: flex-start;
+            }
+            .tab.active {
+                box-shadow: none;
+                border-radius: 6px;
+            }
+            .case-form {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+            footer {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            footer .footer-logo {
+                justify-self: center;
+            }
+            nav {
+                display: none; /* We won't replicate entire nav mobile menu here */
+            }
+        }
+    </style>
+</head>
+<body>
+<header role="banner" aria-label="High Court of Delhi main header">
+    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5bfd4381-46f5-4f0b-be58-bb5c91546759.png" alt="Emblem of India with High Court of Delhi text" />
+    <h1>High Court of Delhi</h1>
+    <nav aria-label="Primary navigation">
+        <a href="#" role="link">Home</a>
+        <div class="dropdown" tabindex="0" aria-haspopup="true" aria-expanded="false">
+            <button aria-controls="judges-menu">Judges ▾</button>
+            <div id="judges-menu" class="dropdown-menu" role="menu" aria-label="Judges submenu">
+                <a href="#" role="menuitem" tabindex="-1">Chief Justice</a>
+                <a href="#" role="menuitem" tabindex="-1">Other Judges</a>
+            </div>
+        </div>
+        <div class="dropdown" tabindex="0" aria-haspopup="true" aria-expanded="false">
+            <button aria-controls="admin-menu">Administration ▾</button>
+            <div id="admin-menu" class="dropdown-menu" role="menu" aria-label="Administration submenu">
+                <a href="#" role="menuitem" tabindex="-1">Staff</a>
+                <a href="#" role="menuitem" tabindex="-1">Offices</a>
+            </div>
+        </div>
+        <div class="dropdown" tabindex="0" aria-haspopup="true" aria-expanded="false">
+            <button aria-controls="eservices-menu">e-Services ▾</button>
+            <div id="eservices-menu" class="dropdown-menu" role="menu" aria-label="e-Services submenu">
+                <a href="#" role="menuitem" tabindex="-1">Case Status</a>
+                <a href="#" role="menuitem" tabindex="-1">Online Filing</a>
+            </div>
+        </div>
+        <div class="dropdown" tabindex="0" aria-haspopup="true" aria-expanded="false">
+            <button aria-controls="notices-menu">Public Notices ▾</button>
+            <div id="notices-menu" class="dropdown-menu" role="menu" aria-label="Public Notices submenu">
+                <a href="#" role="menuitem" tabindex="-1">Latest Notices</a>
+                <a href="#" role="menuitem" tabindex="-1">Archived Notices</a>
+            </div>
+        </div>
+        <div class="dropdown" tabindex="0" aria-haspopup="true" aria-expanded="false">
+            <button aria-controls="rules-menu">Rules & Guidelines ▾</button>
+            <div id="rules-menu" class="dropdown-menu" role="menu" aria-label="Rules & Guidelines submenu">
+                <a href="#" role="menuitem" tabindex="-1">Civil Rules</a>
+                <a href="#" role="menuitem" tabindex="-1">Criminal Rules</a>
+            </div>
+        </div>
+        <button class="search-icon" aria-label="Search site" tabindex="0" title="Search the site">
+            🔍
+        </button>
+    </nav>
+</header>
+
+<section class="breadcrumb-section" aria-label="Page breadcrumb navigation">
+    <nav aria-label="Breadcrumb">
+        <div class="breadcrumb-links">
+            <a href="#" aria-current="false">Home</a><span class="separator">/</span>
+            <a href="#" aria-current="false">Case Status</a><span class="separator">/</span>
+            <span aria-current="page" style="color:#ffe4e5;">Case Wise</span>
+        </div>
+        <button class="breadcrumb-back-btn" aria-label="Back to previous page" onclick="history.back();">Back</button>
+    </nav>
+</section>
+
+<main>
+    <div class="tabs" role="tablist" aria-label="Case status tabs">
+        <button role="tab" aria-selected="true" tabindex="0" aria-controls="tab-case-wise" id="tab-case-wise-btn" class="tab active" >
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 2v20h14V7l-6-5H5zm7 1.5L18 7h-4.5V3.5zM7 9h10v2H7V9zm0 4h7v2H7v-2z"></path></svg>
+          CASE WISE
+        </button>
+        <button role="tab" aria-selected="false" tabindex="-1" aria-controls="tab-party-name" id="tab-party-name-btn" class="tab">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM7 12c-2.21 0-4 1.79-4 4v4h14v-4c0-2.21-1.79-4-4-4H7zm10 1h3v3h-3v-3z"></path></svg>
+          PARTY NAME
+        </button>
+        <button role="tab" aria-selected="false" tabindex="-1" aria-controls="tab-advocate-name" id="tab-advocate-name-btn" class="tab">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM7 12c-2.21 0-4 1.79-4 4v4h14v-4c0-2.21-1.79-4-4-4H7zm10 1h3v3h-3v-3z"></path></svg>
+          ADVOCATE NAME
+        </button>
+        <button role="tab" aria-selected="false" tabindex="-1" aria-controls="tab-diary-no" id="tab-diary-no-btn" class="tab">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM5 7h14v12H5V7z"></path></svg>
+          DIARY NO
+        </button>
+    </div>
+
+    <form id="case-form" action="/fetch" method="post" aria-label="Search case wise form" class="case-form" autocomplete="off">
+        <div>
+            <label for="case_type">Case Type:</label>
+            <select id="case_type" name="case_type" aria-required="true" required>
+                <option value="" selected>Select</option>
+                {% for code, description in case_types.items() %}
+                <option value="{{ code }}">{{ code }} - {{ description }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="case_number">Case Number:</label>
+            <input id="case_number" name="case_number" type="text" aria-required="true" placeholder="Enter case number" required pattern="[0-9]+" title="Please enter only numbers" />
+        </div>
+
+        <div>
+            <label for="filing_year">Year:</label>
+            <select id="filing_year" name="filing_year" aria-required="true" required>
+                <option value="" selected>Select</option>
+                {% for year in range(2024, 1999, -1) %}
+                <option value="{{ year }}">{{ year }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="captcha-container" aria-label="Captcha input area" role="group" aria-describedby="captcha-desc">
+            <span aria-live="polite" aria-atomic="true" id="captcha-text">2392</span>
+            <button type="button" aria-label="Refresh captcha code" class="captcha-refresh" title="Refresh captcha">↻</button>
+            <button type="button" aria-label="Listen captcha audio" class="captcha-audio" title="Play captcha audio"></button>
+        </div>
+        <div style="grid-column: 1 / -1;">
+            <label for="captcha-input">Enter Captcha Code Here :</label>
+            <input type="text" id="captcha-input" name="captcha" aria-required="true" autocomplete="off" />
+        </div>
+        <div style="grid-column: 1 / -1;">
+            
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Searching court records...</p>
+            <p><small>This may take a few moments while we process your request</small></p>
+        </div>
+
+        <div style="grid-column: 1 / -1;">
+            <button type="submit" class="submit-btn" id="submit-btn">Submit</button>
+        </div>
+    </form>
+
+    <p class="disclaimer" role="note">
+        <strong>Disclaimer</strong> : The content of this site is only for information purpose. Users are advised not to depend on the information and use it for official purpose. Neither the High Court of Delhi nor the National Informatics Centre , Ministry of Information Technology, Government of India is responsible for any damages arising in contract from the use of the content of this site.
+    </p>
+</main>
+
+<footer aria-label="Site footer">
+    <div class="footer-column" aria-label="Quick links first group">
+        <a href="#">e-Visitor Pass</a>
+        <a href="#">e-Library</a>
+    </div>
+    <div class="footer-column" aria-label="Quick links second group">
+        <a href="#" lang="hi">निर्णय हिंदी</a>
+        <a href="#">Forms & Performas</a>
+    </div>
+    <div class="footer-column whatsapp-service" aria-label="WhatsApp services contact">
+        WhatsApp Services
+    </div>
+    <figure class="footer-logo" aria-label="High Court of Delhi emblem and text">
+        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/3b06c48d-f24d-434e-946f-83b38b03e55f.png" alt="Emblem of High Court of Delhi golden colored seal on dark background" onerror="this.style.display='none';" />
+        <figcaption>High Court of Delhi</figcaption>
+    </figure>
+</footer>
+
+<script>
+    // Keyboard accessible tabs
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => activateTab(tab));
+        tab.addEventListener('keydown', e => {
+            let index = Array.from(tabs).indexOf(document.activeElement);
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                let nextIndex = (index + 1) % tabs.length;
+                tabs[nextIndex].focus();
+            } else if(e.key === 'ArrowLeft') {
+                e.preventDefault();
+                let prevIndex = (index - 1 + tabs.length) % tabs.length;
+                tabs[prevIndex].focus();
+            } else if(e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                activateTab(document.activeElement);
+            }
+        });
+    });
+    
+    function activateTab(selectedTab) {
+        tabs.forEach(tab => {
+            const isActive = tab === selectedTab;
+            tab.classList.toggle('active', isActive);
+            tab.setAttribute('aria-selected', isActive);
+            tab.setAttribute('tabindex', isActive ? '0' : '-1');
+        });
+    }
+
+    // Form submission handling
+    document.getElementById('case-form').addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('submit-btn');
+        const loading = document.getElementById('loading');
+        
+        // Show loading state
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Searching...';
+        loading.classList.add('show');
+        
+        // Form validation
+        const caseType = document.getElementById('case_type').value;
+        const caseNumber = document.getElementById('case_number').value;
+        const filingYear = document.getElementById('filing_year').value;
+        
+        if (!caseType || !caseNumber || !filingYear) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+            resetForm();
+            return;
+        }
+        
+        // Validate case number is numeric
+        if (!/^\d+$/.test(caseNumber)) {
+            e.preventDefault();
+            alert('Case number must contain only numbers.');
+            resetForm();
+            return;
+        }
+    });
+
+    function resetForm() {
+        const submitBtn = document.getElementById('submit-btn');
+        const loading = document.getElementById('loading');
+        
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit';
+        loading.classList.remove('show');
+    }
+
+    // Form field enhancements
+    document.getElementById('case_number').addEventListener('input', function(e) {
+        // Only allow numbers
+        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    });
+
+    // Case type selection helper
+    document.getElementById('case_type').addEventListener('change', function(e) {
+        const selectedOption = e.target.options[e.target.selectedIndex];
+        if (selectedOption.value) {
+            console.log('Selected case type:', selectedOption.text);
+        }
+    });
+
+    // CAPTCHA functionality
+    const captchaTextEl = document.getElementById('captcha-text');
+    const captchaRefreshBtn = document.querySelector('.captcha-refresh');
+    const captchaAudioBtn = document.querySelector('.captcha-audio');
+
+    // Generate initial CAPTCHA
+    function generateCaptcha() {
+        const newCaptcha = (Math.floor(1000 + Math.random() * 9000)).toString();
+        captchaTextEl.textContent = newCaptcha;
+        return newCaptcha;
+    }
+
+    // Refresh CAPTCHA functionality
+    captchaRefreshBtn.addEventListener('click', () => {
+        generateCaptcha();
+        // Clear the input field when refreshing
+        document.getElementById('captcha-input').value = '';
+    });
+
+    // CAPTCHA audio functionality for accessibility
+    captchaAudioBtn.addEventListener('click', () => {
+        if ('speechSynthesis' in window) {
+            const speech = new SpeechSynthesisUtterance(captchaTextEl.textContent.split('').join(' '));
+            speech.lang = 'en-US';
+            speech.rate = 0.75;
+            speechSynthesis.speak(speech);
+        } else {
+            alert('Speech synthesis not supported in this browser');
+        }
+    });
+
+    // Generate initial CAPTCHA on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        generateCaptcha();
+    });
+
+    // Add CAPTCHA validation to form submission
+    const originalFormHandler = document.getElementById('case-form').onsubmit;
+    document.getElementById('case-form').addEventListener('submit', function(e) {
+        const captchaInput = document.getElementById('captcha-input').value;
+        const captchaText = captchaTextEl.textContent;
+        
+        if (!captchaInput) {
+            e.preventDefault();
+            alert('Please enter the CAPTCHA code.');
+            resetForm();
+            return;
+        }
+        
+        if (captchaInput !== captchaText) {
+            e.preventDefault();
+            alert('CAPTCHA code is incorrect. Please try again.');
+            generateCaptcha(); // Generate new CAPTCHA
+            document.getElementById('captcha-input').value = '';
+            resetForm();
+            return;
+        }
+    });
+</script>
+</body>
+</html>

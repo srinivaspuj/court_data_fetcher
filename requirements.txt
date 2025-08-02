@@ -1,0 +1,24 @@
+# Core web framework
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+
+# Web scraping and automation
+playwright==1.40.0
+requests==2.31.0
+beautifulsoup4==4.12.2
+
+# OCR for CAPTCHA recognition
+pytesseract==0.3.10
+Pillow==10.1.0
+
+# Data processing
+pandas==2.1.4
+python-dateutil==2.8.2
+
+# Logging and configuration
+python-dotenv==1.0.0
+colorlog==6.8.0
+
+# Development and testing
+pytest==7.4.3
+pytest-flask==1.3.0
