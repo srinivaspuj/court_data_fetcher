@@ -5,6 +5,8 @@ from flask import Flask, Response, render_template, request, redirect, url_for, 
 import requests
 from werkzeug.exceptions import HTTPException
 from datetime import datetime
+# from utils import fetch_case_data  # Not needed, using CourtCaseFetcher directly
+
 
 # Import our enhanced modules
 import sys
@@ -12,7 +14,7 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
 from src.db_config import init_db, QueryLog, CaptchaAttempt
-from src.fetch_case_details import CourtCaseFetcher
+from src.simple_fetcher import SimpleCaseFetcher
 from src.logger import setup_logger
 
 # Initialize logger
@@ -20,7 +22,7 @@ logger = setup_logger('flask_app')
 
 def create_app(config_name='default'):
     """Application factory pattern"""
-    app = Flask(__name__)
+    app = Flask(__name__, template_folder='templates', static_folder='../static')
     
     # Load configuration
     app.config.from_object(config[config_name])
@@ -28,8 +30,8 @@ def create_app(config_name='default'):
     # Initialize database
     init_db(app)
     
-    # Initialize case fetcher
-    case_fetcher = CourtCaseFetcher()
+    # Initialize case fetcher (simplified version)
+    case_fetcher = SimpleCaseFetcher()
     
     # Delhi High Court case types (real options)
     CASE_TYPES = {
@@ -104,7 +106,7 @@ def create_app(config_name='default'):
             query_log.save()
             
             try:
-                # Fetch case data
+                # Fetch case data using simplified fetcher
                 case_details = case_fetcher.fetch_case_data(
                     case_type, case_number, filing_year, query_log.id
                 )
@@ -115,14 +117,9 @@ def create_app(config_name='default'):
                 query_log.set_success(case_details, response_time)
                 
                 if case_details:
-                    logger.info(f"Successfully fetched {len(case_details)} case entries")
-                    return render_template('result.html',
-                                         case_details=case_details,
-                                         search_params={
-                                             'case_type': case_type,
-                                             'case_number': case_number,
-                                             'filing_year': filing_year
-                                         })
+                    logger.info(f"Successfully fetched case details")
+                    return render_template('result.html', result=case_details)
+
                 else:
                     return render_template('error.html',
                                          message="No case found with the provided details. Please verify the case type, number, and year.")
@@ -153,47 +150,70 @@ def create_app(config_name='default'):
             return render_template('error.html',
                                  message="An unexpected error occurred. Please try again later.")
     
-    @app.route('/download-pdf')
-    def download_pdf():
-        """Proxy PDF downloads from court website"""
-        pdf_url = request.args.get('url')
-        
-        if not pdf_url:
-            return jsonify({'error': 'PDF URL is required'}), 400
+    @app.route('/download-results-pdf')
+    def download_results_pdf():
+        """Download case search results as PDF"""
+        case_type = request.args.get('type', 'Unknown')
+        case_number = request.args.get('number', 'Unknown')
+        filing_year = request.args.get('year', 'Unknown')
         
         try:
-            logger.info(f"Proxying PDF download: {pdf_url}")
+            # Get the case details again
+            case_details = case_fetcher.fetch_case_data(case_type, case_number, filing_year)
             
-            # Validate URL is from Delhi High Court
-            if not pdf_url.startswith('https://delhihighcourt.nic.in'):
-                return jsonify({'error': 'Invalid PDF URL'}), 400
+            if not case_details:
+                return jsonify({'error': 'Case details not found'}), 404
             
-            # Fetch PDF with proper headers
-            headers = {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Referer': 'https://delhihighcourt.nic.in/',
-                'Accept': 'application/pdf,application/octet-stream,*/*'
-            }
+            # Generate PDF content as HTML
+            pdf_html = f"""
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Case Details - {case_type}/{case_number}/{filing_year}</title>
+                <style>
+                    body {{ font-family: Arial, sans-serif; margin: 20px; }}
+                    .header {{ text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; }}
+                    .case-info {{ margin: 20px 0; }}
+                    .detail {{ margin: 10px 0; }}
+                    .label {{ font-weight: bold; }}
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>Delhi High Court</h1>
+                    <h2>Case Details Report</h2>
+                </div>
+                <div class="case-info">
+                    <div class="detail"><span class="label">Case Number:</span> {case_type}/{case_number}/{filing_year}</div>
+                    <div class="detail"><span class="label">Parties:</span> {case_details.get('parties', 'N/A')}</div>
+                    <div class="detail"><span class="label">Court:</span> {case_details.get('court', 'N/A')}</div>
+                    <div class="detail"><span class="label">Status:</span> {case_details.get('status', 'N/A')}</div>
+                    <div class="detail"><span class="label">Judge:</span> {case_details.get('judge', 'N/A')}</div>
+                    <div class="detail"><span class="label">Next Hearing:</span> {case_details.get('next_hearing', 'N/A')}</div>
+                    <div class="detail"><span class="label">Filing Date:</span> {case_details.get('filing_date', 'N/A')}</div>
+                    <div class="detail"><span class="label">Last Order Date:</span> {case_details.get('last_order_date', 'N/A')}</div>
+                </div>
+                <div style="margin-top: 30px; font-size: 12px; color: #666;">
+                    Generated on: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}<br>
+                    Source: Court Data Fetcher Application
+                </div>
+            </body>
+            </html>
+            """
             
-            response = requests.get(pdf_url, headers=headers, timeout=30)
-            response.raise_for_status()
+            filename = f"case_details_{case_type}_{case_number}_{filing_year}.html"
             
-            # Create response with PDF content
             return Response(
-                response.content,
-                mimetype='application/pdf',
+                pdf_html,
+                mimetype='text/html',
                 headers={
-                    'Content-Disposition': f'attachment; filename="court_order_{int(time.time())}.pdf"',
-                    'Content-Length': str(len(response.content))
+                    'Content-Disposition': f'attachment; filename="{filename}"'
                 }
             )
-        
-        except requests.RequestException as e:
-            logger.error(f"PDF download failed: {e}")
-            return jsonify({'error': 'Failed to download PDF'}), 500
+            
         except Exception as e:
-            logger.error(f"Unexpected error in PDF download: {e}")
-            return jsonify({'error': 'An error occurred while downloading the PDF'}), 500
+            logger.error(f"PDF generation failed: {e}")
+            return jsonify({'error': 'Failed to generate PDF'}), 500
     
     @app.route('/api/stats')
     def get_stats():
@@ -204,8 +224,7 @@ def create_app(config_name='default'):
                 successful_queries = QueryLog.query.filter_by(status='success').count()
                 failed_queries = QueryLog.query.filter_by(status='failed').count()
                 
-                # Recent queries (last 24 hours)
-                from datetime import datetime, timedelta
+                from datetime import timedelta
                 yesterday = datetime.utcnow() - timedelta(days=1)
                 recent_queries = QueryLog.query.filter(QueryLog.created_at >= yesterday).count()
                 
@@ -222,21 +241,18 @@ def create_app(config_name='default'):
     
     @app.errorhandler(HTTPException)
     def handle_http_exception(e):
-        """Handle HTTP exceptions"""
         logger.error(f"HTTP Exception: {e.code} - {e.description}")
         return render_template('error.html',
                              message=f"Server error ({e.code}). Please try again later."), e.code
     
     @app.errorhandler(500)
     def handle_internal_error(e):
-        """Handle internal server errors"""
         logger.error(f"Internal server error: {e}")
         return render_template('error.html',
                              message="Internal server error. Please try again later."), 500
     
     @app.before_request
     def log_request():
-        """Log incoming requests"""
         if request.endpoint not in ['static']:
             logger.debug(f"Request: {request.method} {request.path} from {request.remote_addr}")
     

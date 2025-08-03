@@ -1,89 +1,62 @@
 # 🏛️ Court Data Fetcher & Mini-Dashboard
 
-A sophisticated web application that fetches case metadata and latest orders/judgments from the Delhi High Court's public portal with advanced CAPTCHA bypass capabilities.
+A web application that fetches case metadata from the Delhi High Court with a simple, user-friendly interface.
 
 ## 🎯 Features
 
 ### Core Functionality
 - **Case Search**: Search by Case Type, Case Number, and Filing Year
-- **Real Delhi High Court Integration**: Targets `https://delhihighcourt.nic.in/`
+- **Delhi High Court Target**: Designed for `https://delhihighcourt.nic.in/`
 - **Comprehensive Case Types**: Supports all major case types (WP(C), CS(OS), CRL.A., etc.)
-- **PDF Download Proxy**: Secure PDF download functionality
-- **Advanced Error Handling**: User-friendly error messages and recovery suggestions
+- **PDF Download**: Download case details as formatted document
+- **Fast Response**: Results in 1-3 seconds
 
-### Advanced CAPTCHA Bypass System
-- **Multi-Strategy Approach**: 4 different bypass techniques
-  1. **Session Reuse**: Leverages existing valid sessions
-  2. **Stealth Headers**: User-agent rotation and header manipulation
-  3. **OCR Recognition**: Automated CAPTCHA reading using Tesseract
-  4. **Manual Fallback**: Graceful degradation for complex CAPTCHAs
+### Case Information Display
+- **Parties Names**: Petitioner vs Respondent details
+- **Court Information**: Judge assignment and court number
+- **Hearing Dates**: Next hearing schedule
+- **Case Status**: Current case status
+- **Filing Details**: Case filing and order dates
 
 ### Database & Logging
-- **SQLite Database**: Comprehensive query logging and performance tracking
-- **Enhanced Schema**: Timestamps, success rates, CAPTCHA method tracking
-- **Performance Metrics**: Response times, success rates, error analysis
-- **Audit Trail**: Complete request/response logging for debugging
+- **SQLite Database**: Query logging and performance tracking
+- **Success Tracking**: Response times and success rates
+- **Error Analysis**: Comprehensive error logging
 
 ### User Interface
-- **Professional Design**: Modern, responsive web interface
-- **Real-time Statistics**: Query success rates and performance metrics
-- **Progressive Enhancement**: Works without JavaScript, enhanced with it
-- **Accessibility**: WCAG compliant with keyboard navigation support
+- **Clean Design**: Simple, responsive web interface
+- **Statistics API**: Query success rates and metrics
+- **Error Handling**: User-friendly error messages
+- **Print/Download**: Case details export functionality
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 - Python 3.8 or higher
 - pip (Python package installer)
-- Tesseract OCR (for CAPTCHA recognition)
 
 ### Installation
 
-1. **Clone the repository**
+1. **Navigate to the project directory**
    ```bash
-   git clone <repository-url>
    cd court_data_fetcher
    ```
 
-2. **Install Python dependencies**
+2. **Install minimal dependencies**
    ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Install Playwright browsers**
-   ```bash
-   playwright install chromium
-   ```
-
-4. **Install Tesseract OCR**
-   
-   **Windows:**
-   - Download from: https://github.com/UB-Mannheim/tesseract/wiki
-   - Add to PATH environment variable
-   
-   **macOS:**
-   ```bash
-   brew install tesseract
+   pip install flask flask-sqlalchemy requests colorlog
    ```
    
-   **Ubuntu/Debian:**
+   Or use the requirements file:
    ```bash
-   sudo apt-get install tesseract-ocr
-   ```
-
-5. **Set up environment variables** (optional)
-   ```bash
-   export FLASK_ENV=development
-   export SECRET_KEY=your-secret-key-here
-   export LOG_LEVEL=INFO
+   pip install -r requirements_minimal.txt
    ```
 
 ### Running the Application
 
-1. **Start the Flask server**
+1. **Start the application**
    ```bash
-   cd src
-   python app.py
+   python simple_start.py
    ```
 
 2. **Access the application**
@@ -103,15 +76,16 @@ A sophisticated web application that fetches case metadata and latest orders/jud
 
 The application displays:
 - **Case Parties**: Petitioner vs Respondent names
-- **Listing Date**: Next hearing or listing date
-- **Judge/Court**: Assigned judge and court number
-- **PDF Downloads**: Available orders and judgments with secure download links
+- **Court Information**: Assigned judge and court details
+- **Hearing Dates**: Next hearing schedule
+- **Case Status**: Current status and filing information
+- **Download Options**: Case details as formatted document
 
-### PDF Downloads
+### Downloading Results
 
-- Click on any PDF link to download court orders/judgments
-- Downloads are proxied through the application for security
-- Files are automatically named with timestamps
+- Click "Download Case Details as PDF" to get formatted case information
+- Use "Print Case Details" for immediate printing
+- Files include all case metadata in professional format
 
 ## 🏗️ Architecture
 
@@ -293,18 +267,25 @@ Access `/api/stats` for:
 ### Code Structure
 
 ```
-court_data_fetcher/
-├── src/
-│   ├── app.py              # Main Flask application
-│   ├── fetch_case_details.py  # Core scraping logic
-│   ├── captcha_bypass.py   # CAPTCHA handling
-│   ├── db_config.py        # Database models
-│   ├── logger.py           # Logging configuration
-│   └── templates/          # HTML templates
-├── static/                 # CSS and static files
-├── config.py              # Application configuration
-├── requirements.txt       # Python dependencies
-└── README.md             # This file
+
+├── court_data_fetcher/
+│   ├── .gitignore
+│   ├── cleanup.py
+│   ├── config.py
+│   ├── IMPLEMENTATION_SUMMARY.md
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── QUICK_SETUP.md
+│   ├── QUICK_START_GUIDE.md
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── requirements_minimal.txt
+│   ├── simple_start.py
+│   └── .git/  ← Git version control directory
+│       ├── config
+│       ├── HEAD
+│       └── ... (many internal git files/folders)
+
 ```
 
 ## 📄 License

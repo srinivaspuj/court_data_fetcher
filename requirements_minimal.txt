@@ -1,0 +1,11 @@
+# Minimal requirements for Court Data Fetcher
+# Core web framework
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+
+# Basic utilities
+requests==2.31.0
+python-dateutil==2.8.2
+
+# Logging
+colorlog==6.8.0

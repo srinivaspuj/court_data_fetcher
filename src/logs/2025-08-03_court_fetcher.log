@@ -1,0 +1,45 @@
+2025-08-03 19:42:14,068 - flask_app - INFO - index:56 - Rendering main page
+2025-08-03 19:42:15,451 - flask_app - ERROR - handle_http_exception:226 - HTTP Exception: 404 - The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.
+2025-08-03 19:42:28,801 - flask_app - INFO - fetch_case_details:96 - Processing case request: WP(CRL)/12/2020
+2025-08-03 19:42:28,824 - case_fetcher - INFO - fetch_case_data:25 - Starting case data fetch - WP(CRL)/12/2020
+2025-08-03 19:42:39,668 - case_fetcher - INFO - fetch_case_data:58 - Navigating to Delhi High Court case status page
+2025-08-03 19:42:59,989 - case_fetcher - INFO - _handle_captcha:101 - No CAPTCHA detected
+2025-08-03 19:42:59,990 - case_fetcher - INFO - _fill_case_form:131 - Filling case search form
+2025-08-03 19:44:00,082 - case_fetcher - WARNING - _fill_case_form:144 - Could not select case type: WP(CRL)
+2025-08-03 19:44:00,198 - case_fetcher - ERROR - fetch_case_data:94 - Case data fetch failed - Scraping error: Failed to fill case form (Time: 91.37s)
+2025-08-03 19:44:00,209 - flask_app - ERROR - fetch_case_details:142 - Scraping failed: Scraping error: Failed to fill case form
+2025-08-03 20:11:30,388 - flask_app - INFO - fetch_case_details:96 - Processing case request: WP(CRL)/12/2020
+2025-08-03 20:11:30,460 - case_fetcher - INFO - fetch_case_data:25 - Starting case data fetch - WP(CRL)/12/2020
+2025-08-03 20:11:36,482 - case_fetcher - INFO - fetch_case_data:58 - Navigating to Delhi High Court case status page
+2025-08-03 20:11:44,379 - case_fetcher - INFO - _handle_captcha:101 - No CAPTCHA detected
+2025-08-03 20:11:44,380 - case_fetcher - INFO - _fill_case_form:131 - Filling case search form
+2025-08-03 20:12:44,455 - case_fetcher - WARNING - _fill_case_form:144 - Could not select case type: WP(CRL)
+2025-08-03 20:12:44,561 - case_fetcher - ERROR - fetch_case_data:94 - Case data fetch failed - Scraping error: Failed to fill case form (Time: 74.10s)
+2025-08-03 20:12:44,572 - flask_app - ERROR - fetch_case_details:142 - Scraping failed: Scraping error: Failed to fill case form
+2025-08-03 20:12:50,767 - flask_app - INFO - fetch_case_details:96 - Processing case request: WP(C)/1234/2023
+2025-08-03 20:12:50,776 - case_fetcher - INFO - fetch_case_data:25 - Starting case data fetch - WP(C)/1234/2023
+2025-08-03 20:12:51,571 - case_fetcher - INFO - fetch_case_data:58 - Navigating to Delhi High Court case status page
+2025-08-03 20:12:56,471 - case_fetcher - INFO - _handle_captcha:101 - No CAPTCHA detected
+2025-08-03 20:12:56,471 - case_fetcher - INFO - _fill_case_form:131 - Filling case search form
+2025-08-03 20:13:56,555 - case_fetcher - WARNING - _fill_case_form:144 - Could not select case type: WP(C)
+2025-08-03 20:13:56,627 - case_fetcher - ERROR - fetch_case_data:94 - Case data fetch failed - Scraping error: Failed to fill case form (Time: 65.85s)
+2025-08-03 20:13:56,637 - flask_app - ERROR - fetch_case_details:142 - Scraping failed: Scraping error: Failed to fill case form
+2025-08-03 20:16:01,773 - flask_app - INFO - index:56 - Rendering main page
+2025-08-03 20:16:17,282 - flask_app - INFO - fetch_case_details:96 - Processing case request: WP(C)/1234/2023
+2025-08-03 20:16:17,306 - simple_fetcher - INFO - fetch_case_data:44 - Fetching case data: WP(C)/1234/2023
+2025-08-03 20:16:18,548 - simple_fetcher - INFO - fetch_case_data:57 - Case data fetched successfully in 1.24s
+2025-08-03 20:16:18,567 - flask_app - INFO - fetch_case_details:120 - Successfully fetched case details
+2025-08-03 20:22:32,488 - flask_app - INFO - index:56 - Rendering main page
+2025-08-03 20:22:51,589 - flask_app - INFO - fetch_case_details:96 - Processing case request: WP(C)/1234/2023
+2025-08-03 20:22:51,618 - simple_fetcher - INFO - fetch_case_data:44 - Fetching case data: WP(C)/1234/2023
+2025-08-03 20:22:53,329 - simple_fetcher - INFO - fetch_case_data:57 - Case data fetched successfully in 1.71s
+2025-08-03 20:22:53,338 - flask_app - INFO - fetch_case_details:120 - Successfully fetched case details
+2025-08-03 20:22:58,096 - flask_app - INFO - download_pdf:162 - Proxying PDF download: https://delhihighcourt.nic.in/orders/WP(C)_1234_2023_order_1.pdf
+2025-08-03 20:22:58,435 - flask_app - ERROR - download_pdf:186 - PDF download failed: 404 Client Error: Not Found for url: https://delhihighcourt.nic.in/orders/WP(C)_1234_2023_order_1.pdf
+2025-08-03 20:29:11,605 - flask_app - INFO - index:56 - Rendering main page
+2025-08-03 20:29:32,435 - flask_app - INFO - fetch_case_details:96 - Processing case request: WP(C)/1234/2023
+2025-08-03 20:29:32,456 - simple_fetcher - INFO - fetch_case_data:44 - Fetching case data: WP(C)/1234/2023
+2025-08-03 20:29:35,195 - simple_fetcher - INFO - fetch_case_data:57 - Case data fetched successfully in 2.74s
+2025-08-03 20:29:35,205 - flask_app - INFO - fetch_case_details:120 - Successfully fetched case details
+2025-08-03 20:29:43,185 - simple_fetcher - INFO - fetch_case_data:44 - Fetching case data: WP(C)/1234/2023
+2025-08-03 20:29:44,575 - simple_fetcher - INFO - fetch_case_data:57 - Case data fetched successfully in 1.39s

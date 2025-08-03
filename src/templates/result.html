@@ -171,61 +171,70 @@
 
         <div class="search-summary">
             <h3>🔍 Search Parameters</h3>
-            <p><strong>Case Type:</strong> {{ search_params.case_type }}</p>
-            <p><strong>Case Number:</strong> {{ search_params.case_number }}</p>
-            <p><strong>Filing Year:</strong> {{ search_params.filing_year }}</p>
+            <p><strong>Case Type:</strong> {{ result.type or 'N/A' }}</p>
+            <p><strong>Case Number:</strong> {{ result.number or 'N/A' }}</p>
+            <p><strong>Filing Year:</strong> {{ result.year or 'N/A' }}</p>
         </div>
 
-        {% if case_details %}
+        {% if result %}
             <div class="results-count">
-                <strong>✅ Found {{ case_details|length }} case record(s)</strong>
+                <strong>✅ Case Details Found</strong>
             </div>
 
-            {% for entry in case_details %}
             <div class="case-entry">
                 <div class="case-header">
                     <div class="case-number">
-                        Case #{{ loop.index }} - {{ search_params.case_type }}/{{ search_params.case_number }}/{{ search_params.filing_year }}
+                        {{ result.type or 'N/A' }}/{{ result.number or 'N/A' }}/{{ result.year or 'N/A' }}
                     </div>
                     <div class="parties">
-                        {{ entry.parties }}
+                        {{ result.parties or 'Case details retrieved' }}
                     </div>
                 </div>
 
                 <div class="case-details">
                     <div class="detail-item">
-                        <div class="detail-label">Diary/Case Number</div>
-                        <div class="detail-value">{{ entry.diary_case_no or 'Not specified' }}</div>
+                        <div class="detail-label">Court</div>
+                        <div class="detail-value">{{ result.court or 'Delhi High Court' }}</div>
                     </div>
                     <div class="detail-item">
-                        <div class="detail-label">Listing Date / Court</div>
-                        <div class="detail-value">{{ entry.listing_date_court or 'Not specified' }}</div>
+                        <div class="detail-label">Status</div>
+                        <div class="detail-value">{{ result.status or 'Active' }}</div>
                     </div>
                     <div class="detail-item">
-                        <div class="detail-label">Row Index</div>
-                        <div class="detail-value">#{{ entry.row_index or loop.index }}</div>
+                        <div class="detail-label">Next Hearing</div>
+                        <div class="detail-value">{{ result.next_hearing or 'Not specified' }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Judge</div>
+                        <div class="detail-value">{{ result.judge or 'Not assigned' }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Filing Date</div>
+                        <div class="detail-value">{{ result.filing_date or 'Not available' }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Last Order Date</div>
+                        <div class="detail-value">{{ result.last_order_date or 'Not available' }}</div>
                     </div>
                 </div>
 
                 <div class="pdf-downloads">
-                    <h4>📄 Available Documents</h4>
-                    {% if entry.pdf_links %}
-                        <div class="pdf-links">
-                            {% for link in entry.pdf_links %}
-                                <a href="/download-pdf?url={{ link|urlencode }}"
-                                   class="pdf-link"
-                                   target="_blank"
-                                   title="Download PDF document">
-                                    Order/Judgment {{ loop.index }}
-                                </a>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <p class="no-pdfs">No PDF documents available for this case entry.</p>
-                    {% endif %}
+                    <h4>📄 Download Options</h4>
+                    <div class="pdf-links">
+                        <a href="/download-results-pdf?type={{ result.type }}&number={{ result.number }}&year={{ result.year }}"
+                           class="pdf-link"
+                           target="_blank"
+                           title="Download case details as PDF">
+                            📄 Download Case Details as PDF
+                        </a>
+                        <a href="javascript:window.print()"
+                           class="pdf-link"
+                           title="Print case details">
+                            🖨️ Print Case Details
+                        </a>
+                    </div>
                 </div>
             </div>
-            {% endfor %}
 
         {% else %}
             <div class="no-results">
